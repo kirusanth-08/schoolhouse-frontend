@@ -5,6 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BookOpen, Search, RotateCcw, Plus } from 'lucide-react';
+import { API_BASE_URL } from "@/lib/api";
+
+const BOOKS_URL = `${API_BASE_URL}/api/books`;
 
 const IssueReturn = () => {
   const transactions = [
@@ -164,3 +167,11 @@ const IssueReturn = () => {
 };
 
 export default IssueReturn;
+
+/*
+Issue:
+await fetch(`${BOOKS_URL}/${bookId}/borrow`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ borrowerName, borrowerEmail, loanPeriodDays }) });
+
+Return:
+await fetch(`${BOOKS_URL}/${bookId}/return`, { method: "POST" });
+*/

@@ -5,6 +5,9 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { History, BookOpen, Search, Download } from 'lucide-react';
+import { API_BASE_URL } from "@/lib/api";
+
+const BOOKS_URL = `${API_BASE_URL}/api/books`;
 
 const LibraryHistory = () => {
   const historyRecords = [

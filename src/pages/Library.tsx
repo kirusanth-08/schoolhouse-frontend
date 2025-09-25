@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { format, addDays, differenceInDays, parseISO, isAfter } from 'date-fns';
 import { Loader2, Search as SearchIcon, Plus, BookOpen, Check, X, Book as BookIcon, Calendar, AlertCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
+import { API_BASE_URL } from "@/lib/api";
 
 export interface Book {
   id: number;
@@ -26,7 +27,7 @@ export interface Book {
   borrowerEmail?: string;
 }
 
-const API_URL = 'http://localhost:3001/api/books';
+const API_URL = `${API_BASE_URL}/api/books`;
 const OVERDUE_DAYS_LIMIT = 0; // Consider a book overdue if due date has passed
 const DAILY_FINE_RATE = 0.5; // $0.50 per day fine for overdue books
 const BORROW_PERIOD_DAYS = 14; // Standard borrowing period

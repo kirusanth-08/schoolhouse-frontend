@@ -8,9 +8,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { API_BASE_URL } from "@/lib/api";
 
-const API_URL = 'http://localhost:3001/api/books/overdue';
-const REMINDER_URL = 'http://localhost:3001/api/books/remind';
+const OVERDUE_URL = `${API_BASE_URL}/api/books/overdue`;
+const REMINDER_URL = `${API_BASE_URL}/api/books/remind`;
 
 const OverdueBooks = () => {
   const { user } = useAuth();

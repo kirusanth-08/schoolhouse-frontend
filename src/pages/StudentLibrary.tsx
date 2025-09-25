@@ -5,8 +5,11 @@ import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BookOpen, Search, Clock, CheckCircle, AlertCircle } from 'lucide-react';
+import { API_BASE_URL } from "@/lib/api";
 
 const StudentLibrary = () => {
+  const BOOKS_URL = `${API_BASE_URL}/api/books`;
+
   const availableBooks = [
     { id: 1, title: 'Advanced Mathematics', author: 'John Smith', isbn: '978-0123456789', category: 'Mathematics', status: 'available', location: 'Section A-1' },
     { id: 2, title: 'Physics Fundamentals', author: 'Jane Doe', isbn: '978-0987654321', category: 'Physics', status: 'available', location: 'Section B-2' },
