@@ -1,0 +1,191 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* School Management System Design System */
+
+@layer base {
+  :root {
+    /* Base colors - Modern Dark Theme */
+    --background: 222 84% 4.9%;
+    --foreground: 210 40% 98%;
+
+    /* Card colors */
+    --card: 222 84% 4.9%;
+    --card-foreground: 210 40% 98%;
+
+    /* Popover colors */
+    --popover: 222 84% 4.9%;
+    --popover-foreground: 210 40% 98%;
+
+    /* Primary - Vibrant Purple */
+    --primary: 263 70% 50%;
+    --primary-foreground: 210 40% 98%;
+    --primary-dark: 263 75% 45%;
+
+    /* Secondary - Deep Blue */
+    --secondary: 217 32% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    /* Muted colors */
+    --muted: 217 32% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    /* Accent - Bright Cyan */
+    --accent: 193 95% 68%;
+    --accent-foreground: 222 84% 4.9%;
+
+    /* Status colors - Vibrant Theme */
+    --success: 142 76% 36%;
+    --success-foreground: 210 40% 98%;
+    --warning: 47 96% 53%;
+    --warning-foreground: 222 84% 4.9%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 210 40% 98%;
+
+    /* Role-specific colors - Vibrant Professional Palette */
+    --admin: 271 91% 65%;
+    --admin-foreground: 210 40% 98%;
+    --teacher: 142 76% 36%;
+    --teacher-foreground: 210 40% 98%;
+    --student: 221 83% 53%;
+    --student-foreground: 210 40% 98%;
+    --librarian: 262 83% 58%;
+    --librarian-foreground: 210 40% 98%;
+    --financial: 173 58% 39%;
+    --financial-foreground: 210 40% 98%;
+    --parent: 346 77% 49%;
+    --parent-foreground: 210 40% 98%;
+
+    /* UI elements */
+    --border: 217 32% 17%;
+    --input: 217 32% 17%;
+    --ring: 263 70% 50%;
+
+    /* Layout */
+    --radius: 12px;
+    --sidebar-width: 280px;
+
+    /* Enhanced Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.15);
+    --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -1px rgb(0 0 0 / 0.06);
+    --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -2px rgb(0 0 0 / 0.05);
+    --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 10px 10px -5px rgb(0 0 0 / 0.04);
+
+    --sidebar-background: 222 84% 4.9%;
+
+    --sidebar-foreground: 210 40% 98%;
+
+    --sidebar-primary: 263 70% 50%;
+
+    --sidebar-primary-foreground: 210 40% 98%;
+
+    --sidebar-accent: 217 32% 17%;
+
+    --sidebar-accent-foreground: 210 40% 98%;
+
+    --sidebar-border: 217 32% 17%;
+
+    --sidebar-ring: 263 70% 50%;
+  }
+
+  .light {
+    /* Light mode - Clean Professional Theme */
+    --background: 0 0% 100%;
+    --foreground: 222 84% 4.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 84% 4.9%;
+    --primary: 263 70% 50%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 210 40% 96%;
+    --secondary-foreground: 222 84% 4.9%;
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 47%;
+    --accent: 193 95% 68%;
+    --accent-foreground: 222 84% 4.9%;
+    --border: 214 32% 91%;
+    --input: 214 32% 91%;
+    --ring: 263 70% 50%;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 222 84% 4.9%;
+    --sidebar-primary: 263 70% 50%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 210 40% 96%;
+    --sidebar-accent-foreground: 222 84% 4.9%;
+    --sidebar-border: 214 32% 91%;
+    --sidebar-ring: 263 70% 50%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans;
+  }
+
+  /* Smooth transitions for all interactive elements */
+  button, input, select, textarea, .interactive {
+    @apply transition-all duration-200 ease-in-out;
+  }
+}
+
+@layer components {
+  /* Role-specific utility classes with gradients */
+  .role-admin {
+    @apply bg-gradient-to-br from-admin via-admin to-purple-600 text-admin-foreground shadow-lg;
+  }
+  
+  .role-teacher {
+    @apply bg-gradient-to-br from-teacher via-teacher to-green-600 text-teacher-foreground shadow-lg;
+  }
+  
+  .role-student {
+    @apply bg-gradient-to-br from-student via-student to-blue-600 text-student-foreground shadow-lg;
+  }
+  
+  .role-librarian {
+    @apply bg-gradient-to-br from-librarian via-librarian to-violet-600 text-librarian-foreground shadow-lg;
+  }
+  
+  .role-financial {
+    @apply bg-gradient-to-br from-financial via-financial to-teal-600 text-financial-foreground shadow-lg;
+  }
+  
+  .role-parent {
+    @apply bg-gradient-to-br from-parent via-parent to-pink-600 text-parent-foreground shadow-lg;
+  }
+
+  /* Enhanced Card styles */
+  .dashboard-card {
+    @apply bg-card border border-border rounded-xl p-6 shadow-md hover:shadow-lg transition-all duration-300 hover:scale-[1.02] backdrop-blur-sm;
+  }
+  
+  .glass-card {
+    @apply bg-card/80 border border-border/50 rounded-xl p-6 shadow-xl backdrop-blur-md hover:shadow-2xl transition-all duration-300;
+  }
+
+  /* Form styles */
+  .form-input {
+    @apply w-full px-3 py-2 border border-input rounded-md bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent;
+  }
+
+  .form-label {
+    @apply text-sm font-medium text-foreground mb-2 block;
+  }
+
+  /* Enhanced Navigation styles */
+  .nav-link {
+    @apply flex items-center px-4 py-3 text-sm font-medium rounded-xl transition-all duration-200 hover:bg-accent hover:text-accent-foreground hover:scale-105 hover:shadow-md;
+  }
+
+  .nav-link.active {
+    @apply bg-gradient-to-r from-primary to-primary/80 text-primary-foreground shadow-lg scale-105;
+  }
+  
+  .nav-link:hover {
+    @apply transform translate-x-1;
+  }
+}
