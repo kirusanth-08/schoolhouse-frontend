@@ -1,4 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
+import { api, setToken, getToken } from '@/lib/api';
 
 export type UserRole = 'admin' | 'teacher' | 'student' | 'librarian' | 'financial' | 'parent';
 
@@ -115,40 +116,50 @@ const mockUsers: (User & { password: string })[] = [
   },
 ];
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Helper function to find user by username
-  const findUserByUsername = (username: string) => {
-    const users = JSON.parse(localStorage.getItem('users') || JSON.stringify(mockUsers));
-    return users.find((u: any) => u.username === username);
-  };
-
-  // Helper function to update user in storage
-  const updateUserInStorage = (updatedUser: User) => {
-    const users = JSON.parse(localStorage.getItem('users') || JSON.stringify(mockUsers));
-    const updatedUsers = users.map((u: any) => 
-      u.id === updatedUser.id ? { ...u, ...updatedUser } : u
-    );
-    localStorage.setItem('users', JSON.stringify(updatedUsers));
-  };
+export const AuthProvider: React.FC<React.PropsWithChildren> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Load from storage or me endpoint on boot
   useEffect(() => {
-    // Check for saved user session
-    const savedUser = localStorage.getItem('school_user');
-    if (savedUser) {
+    const stored = localStorage.getItem('school_user');
+    if (stored) {
       try {
-        const userData = JSON.parse(savedUser);
-        // Ensure joinedDate is a Date object
-        if (userData.joinedDate && typeof userData.joinedDate === 'string') {
-          userData.joinedDate = new Date(userData.joinedDate);
-        }
-        setUser(userData);
-      } catch (error) {
-        localStorage.removeItem('school_user');
-      }
+        const parsed = JSON.parse(stored);
+        setUser({
+          ...parsed,
+          joinedDate: new Date(parsed.joinedDate),
+        });
+        setIsLoading(false);
+        return;
+      } catch {}
     }
-    setIsLoading(false);
+    const t = getToken();
+    if (!t) {
+      setIsLoading(false);
+      return;
+    }
+    (async () => {
+      try {
+        const me = await api.get<{ id: number; name: string; email: string; role: string }>('/api/auth/me', true);
+        const u: User = {
+          id: String(me.id),
+          username: me.email?.split('@')[0] || me.email,
+          email: me.email,
+          name: me.name,
+          role: me.role as UserRole,
+          joinedDate: new Date(),
+        };
+        localStorage.setItem('school_user', JSON.stringify({ ...u, joinedDate: u.joinedDate.toISOString() }));
+        setUser(u);
+      } catch {
+        setToken(undefined);
+        localStorage.removeItem('school_user');
+        setUser(null);
+      } finally {
+        setIsLoading(false);
+      }
+    })();
   }, []);
 
   const getChildAccounts = (): User[] => {
@@ -190,11 +201,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...user,
         children: [...(user.children || []), childUser.id]
       };
-
-      // Save changes
-      updateUserInStorage(updatedUser);
-      updateUserInStorage(childUser);
-      
       // Update current user state
       setUser(updatedUser);
 
@@ -224,10 +230,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         ...user,
         children: (user.children || []).filter(id => id !== childId)
       };
-
-      // Save changes
-      updateUserInStorage(updatedUser);
-      updateUserInStorage(childUser);
       
       // Update current user state
       setUser(updatedUser);
@@ -241,70 +243,61 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = async (username: string, password: string, role: UserRole): Promise<boolean> => {
     setIsLoading(true);
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    const foundUser = mockUsers.find(u => u.username === username && u.password === password && u.role === role);
-    
-    if (foundUser) {
-      // Remove password before saving to state and localStorage
-      const { password, ...userData } = foundUser;
-      // Ensure joinedDate is properly serialized
-      const userToSave = {
-        ...userData,
-        joinedDate: userData.joinedDate.toISOString()
+    try {
+      // Treat username input as email for backend
+      const res = await api.post<{ token: string; id: number; name: string; email: string; role: string }>(
+        '/api/auth/login',
+        { email: username, password }
+      );
+      setToken(res.token);
+      const u: User = {
+        id: String(res.id),
+        username: username.includes('@') ? username.split('@')[0] : username,
+        email: res.email,
+        name: res.name,
+        role: (res.role as UserRole) || role, // prefer backend role
+        joinedDate: new Date(),
       };
-      localStorage.setItem('school_user', JSON.stringify(userToSave));
-      setUser({
-        ...userData,
-        joinedDate: new Date(userData.joinedDate)
-      });
-      setIsLoading(false);
+      localStorage.setItem('school_user', JSON.stringify({ ...u, joinedDate: u.joinedDate.toISOString() }));
+      setUser(u);
       return true;
+    } catch (e) {
+      return false;
+    } finally {
+      setIsLoading(false);
     }
-    
-    setIsLoading(false);
-    return false;
   };
 
   const register = async (userData: RegisterData): Promise<boolean> => {
     setIsLoading(true);
-    
-    // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    
-    // Check if username already exists
-    const existingUser = mockUsers.find(u => u.username === userData.username);
-    if (existingUser) {
-      setIsLoading(false);
+    try {
+      const res = await api.post<{ token: string; id: number; name: string; email: string; role: string }>(
+        '/api/auth/register',
+        { name: userData.name, email: userData.email, password: userData.password, role: userData.role }
+      );
+      setToken(res.token);
+      const u: User = {
+        id: String(res.id),
+        username: userData.username || res.email.split('@')[0],
+        email: res.email,
+        name: res.name,
+        role: res.role as UserRole,
+        joinedDate: new Date(),
+      };
+      localStorage.setItem('school_user', JSON.stringify({ ...u, joinedDate: u.joinedDate.toISOString() }));
+      setUser(u);
+      return true;
+    } catch (e) {
       return false;
+    } finally {
+      setIsLoading(false);
     }
-    
-    // Create new user
-    const newUser: User = {
-      id: Date.now().toString(),
-      username: userData.username,
-      email: userData.email,
-      name: userData.name,
-      role: userData.role,
-      createdAt: new Date(),
-    };
-    
-    // Add to mock storage
-    mockUsers.push({ ...newUser, password: userData.password });
-    
-    // Auto-login after registration
-    setUser(newUser);
-    localStorage.setItem('school_user', JSON.stringify(newUser));
-    
-    setIsLoading(false);
-    return true;
   };
 
   const logout = () => {
-    setUser(null);
+    setToken(undefined);
     localStorage.removeItem('school_user');
+    setUser(null);
   };
 
   const updateProfile = async (userData: Partial<User>): Promise<boolean> => {
@@ -359,8 +352,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 };

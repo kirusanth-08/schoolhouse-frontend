@@ -1,53 +1,35 @@
-import React, { useState } from 'react';
-import { useAuth, UserRole } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Link, useNavigate } from 'react-router-dom';
-import { GraduationCap, AlertCircle, Loader2 } from 'lucide-react';
-import { toast } from 'sonner';
+import React, { useState } from "react";
+import { useNavigate, useLocation, Link } from "react-router-dom";
+import { useAuth, UserRole } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { GraduationCap, AlertCircle, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 
-const Login = () => {
-  const [formData, setFormData] = useState({
-    username: '',
-    password: '',
-    role: '' as UserRole | '',
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const { login, isLoading } = useAuth();
+const Login: React.FC = () => {
+  const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation() as any;
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [role, setRole] = useState<UserRole>("student");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setErrors({});
-
-    // Validation
-    const newErrors: Record<string, string> = {};
-    if (!formData.username) newErrors.username = 'Username is required';
-    if (!formData.password) newErrors.password = 'Password is required';
-    if (!formData.role) newErrors.role = 'Please select your role';
-
-    if (Object.keys(newErrors).length > 0) {
-      setErrors(newErrors);
-      return;
-    }
-
-    const success = await login(formData.username, formData.password, formData.role as UserRole);
-    
-    if (success) {
-      toast.success('Login successful! Redirecting to dashboard...');
-      navigate('/dashboard');
+    setError(null);
+    setLoading(true);
+    const ok = await login(username, password, role);
+    setLoading(false);
+    if (ok) {
+      const to = location.state?.from?.pathname || "/dashboard";
+      navigate(to, { replace: true });
     } else {
-      toast.error('Invalid credentials or role. Please try again.');
-    }
-  };
-
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-    if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setError("Invalid email or password");
     }
   };
 
@@ -68,24 +50,19 @@ const Login = () => {
             <CardDescription>Enter your credentials to continue</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={onSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="username" className="form-label">Username</Label>
                 <Input
                   id="username"
-                  type="text"
-                  className={`form-input ${errors.username ? 'border-destructive' : ''}`}
-                  placeholder="Enter your username"
-                  value={formData.username}
-                  onChange={(e) => handleInputChange('username', e.target.value)}
-                  disabled={isLoading}
+                  type="email"
+                  className={`form-input ${error ? 'border-destructive' : ''}`}
+                  placeholder="Enter your email"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  disabled={loading}
                 />
-                {errors.username && (
-                  <div className="flex items-center text-destructive text-sm">
-                    <AlertCircle className="w-4 h-4 mr-1" />
-                    {errors.username}
-                  </div>
-                )}
               </div>
 
               <div className="space-y-2">
@@ -93,28 +70,23 @@ const Login = () => {
                 <Input
                   id="password"
                   type="password"
-                  className={`form-input ${errors.password ? 'border-destructive' : ''}`}
+                  className={`form-input ${error ? 'border-destructive' : ''}`}
                   placeholder="Enter your password"
-                  value={formData.password}
-                  onChange={(e) => handleInputChange('password', e.target.value)}
-                  disabled={isLoading}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  disabled={loading}
                 />
-                {errors.password && (
-                  <div className="flex items-center text-destructive text-sm">
-                    <AlertCircle className="w-4 h-4 mr-1" />
-                    {errors.password}
-                  </div>
-                )}
               </div>
 
               <div className="space-y-2">
                 <Label className="form-label">Role</Label>
                 <Select
-                  value={formData.role}
-                  onValueChange={(value) => handleInputChange('role', value)}
-                  disabled={isLoading}
+                  value={role}
+                  onValueChange={(value) => setRole(value as UserRole)}
+                  disabled={loading}
                 >
-                  <SelectTrigger className={`form-input ${errors.role ? 'border-destructive' : ''}`}>
+                  <SelectTrigger className={`form-input ${error ? 'border-destructive' : ''}`}>
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
                   <SelectContent>
@@ -126,20 +98,16 @@ const Login = () => {
                     <SelectItem value="parent">Parent</SelectItem>
                   </SelectContent>
                 </Select>
-                {errors.role && (
-                  <div className="flex items-center text-destructive text-sm">
-                    <AlertCircle className="w-4 h-4 mr-1" />
-                    {errors.role}
-                  </div>
-                )}
               </div>
+
+              {error && <div className="text-red-600 text-sm">{error}</div>}
 
               <Button
                 type="submit"
                 className="w-full"
-                disabled={isLoading}
+                disabled={loading}
               >
-                {isLoading ? (
+                {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     Signing In...
