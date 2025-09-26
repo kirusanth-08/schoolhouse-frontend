@@ -1,71 +1,77 @@
-import React, { useState } from 'react';
-import { useAuth, UserRole, RegisterData } from '@/contexts/AuthContext';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Link } from 'react-router-dom';
-import { GraduationCap, AlertCircle, Loader2, CheckCircle2 } from 'lucide-react';
-import { toast } from 'sonner';
+import React, { useState } from "react";
+import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { GraduationCap, AlertCircle, Loader2, CheckCircle2 } from "lucide-react";
+import { toast } from "sonner";
 
 const Register = () => {
-  const [formData, setFormData] = useState<RegisterData>({
-    username: '',
-    email: '',
-    name: '',
-    password: '',
-    role: '' as UserRole,
+  const { register } = useAuth();
+  const navigate = useNavigate();
+  const [formData, setFormData] = useState({
+    username: "",
+    email: "",
+    name: "",
+    password: "",
+    role: "student",
   });
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const { register, isLoading } = useAuth();
+  const [loading, setLoading] = useState(false);
 
   const validatePassword = (password: string): string | null => {
-    if (password.length < 6) return 'Password must be at least 6 characters';
-    if (!/(?=.*[a-z])/.test(password)) return 'Password must contain lowercase letters';
-    if (!/(?=.*[A-Z])/.test(password)) return 'Password must contain uppercase letters';
-    if (!/(?=.*\d)/.test(password)) return 'Password must contain numbers';
+    if (password.length < 6) return "Password must be at least 6 characters";
+    if (!/(?=.*[a-z])/.test(password)) return "Password must contain lowercase letters";
+    if (!/(?=.*[A-Z])/.test(password)) return "Password must contain uppercase letters";
+    if (!/(?=.*\d)/.test(password)) return "Password must contain numbers";
     return null;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrors({});
+    setLoading(true);
 
     // Validation
     const newErrors: Record<string, string> = {};
     
-    if (!formData.username) newErrors.username = 'Username is required';
-    if (!formData.email) newErrors.email = 'Email is required';
-    if (!formData.name) newErrors.name = 'Full name is required';
-    if (!formData.role) newErrors.role = 'Please select your role';
+    if (!formData.username) newErrors.username = "Username is required";
+    if (!formData.email) newErrors.email = "Email is required";
+    if (!formData.name) newErrors.name = "Full name is required";
+    if (!formData.role) newErrors.role = "Please select your role";
     
     const passwordError = validatePassword(formData.password);
     if (passwordError) newErrors.password = passwordError;
     
     if (formData.password !== confirmPassword) {
-      newErrors.confirmPassword = 'Passwords do not match';
+      newErrors.confirmPassword = "Passwords do not match";
     }
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
+      setLoading(false);
       return;
     }
 
-    const success = await register(formData);
-    
-    if (!success) {
-      toast.error('Registration failed. Username might already exist.');
-    } else {
-      toast.success('Account created successfully!');
+    try {
+      await register(formData.username, formData.email, formData.password, formData.role);
+      toast.success("Account created successfully!");
+      navigate("/");
+    } catch (err: any) {
+      toast.error("Registration failed. Username might already exist.");
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
-      setErrors(prev => ({ ...prev, [field]: '' }));
+      setErrors(prev => ({ ...prev, [field]: "" }));
     }
   };
 
@@ -98,7 +104,7 @@ const Register = () => {
             <CardDescription>Fill in your details to create an account</CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={onSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="name" className="form-label">Full Name</Label>
                 <Input
@@ -108,7 +114,7 @@ const Register = () => {
                   placeholder="Enter your full name"
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  disabled={isLoading}
+                  disabled={loading}
                 />
                 {errors.name && (
                   <div className="flex items-center text-destructive text-sm">
@@ -127,7 +133,7 @@ const Register = () => {
                   placeholder="Choose a username"
                   value={formData.username}
                   onChange={(e) => handleInputChange('username', e.target.value)}
-                  disabled={isLoading}
+                  disabled={loading}
                 />
                 {errors.username && (
                   <div className="flex items-center text-destructive text-sm">
@@ -146,7 +152,7 @@ const Register = () => {
                   placeholder="Enter your email"
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
-                  disabled={isLoading}
+                  disabled={loading}
                 />
                 {errors.email && (
                   <div className="flex items-center text-destructive text-sm">
@@ -160,18 +166,17 @@ const Register = () => {
                 <Label className="form-label">Role</Label>
                 <Select
                   value={formData.role}
-                  onValueChange={(value: UserRole) => handleInputChange('role', value)}
-                  disabled={isLoading}
+                  onValueChange={(value: string) => handleInputChange('role', value)}
+                  disabled={loading}
                 >
                   <SelectTrigger className={`form-input ${errors.role ? 'border-destructive' : ''}`}>
                     <SelectValue placeholder="Select your role" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="admin">Admin</SelectItem>
                     <SelectItem value="teacher">Teacher</SelectItem>
-                    <SelectItem value="student">Student</SelectItem>
-                    <SelectItem value="librarian">Librarian</SelectItem>
-                    <SelectItem value="financial">Financial Staff</SelectItem>
                     <SelectItem value="parent">Parent</SelectItem>
+                    <SelectItem value="student">Student</SelectItem>
                   </SelectContent>
                 </Select>
                 {errors.role && (
@@ -191,7 +196,7 @@ const Register = () => {
                   placeholder="Create a password"
                   value={formData.password}
                   onChange={(e) => handleInputChange('password', e.target.value)}
-                  disabled={isLoading}
+                  disabled={loading}
                 />
                 {formData.password && (
                   <div className="flex items-center space-x-2">
@@ -241,7 +246,7 @@ const Register = () => {
                       setErrors(prev => ({ ...prev, confirmPassword: '' }));
                     }
                   }}
-                  disabled={isLoading}
+                  disabled={loading}
                 />
                 {confirmPassword && formData.password === confirmPassword && (
                   <div className="flex items-center text-success text-sm">
@@ -260,9 +265,9 @@ const Register = () => {
               <Button
                 type="submit"
                 className="w-full"
-                disabled={isLoading}
+                disabled={loading}
               >
-                {isLoading ? (
+                {loading ? (
                   <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
                     Creating Account...

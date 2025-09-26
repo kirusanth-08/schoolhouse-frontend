@@ -1,38 +1,24 @@
-import React from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth, UserRole } from '@/contexts/AuthContext';
-import { Loader2 } from 'lucide-react';
+import React from "react";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
-interface ProtectedRouteProps {
+type Props = {
   children: React.ReactNode;
-  allowedRoles?: UserRole[];
-}
+  roles?: string[];
+  allowedRoles?: string[]; // alias for compatibility
+};
 
-export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ 
-  children, 
-  allowedRoles 
-}) => {
-  const { user, isLoading } = useAuth();
-  const location = useLocation();
+const ProtectedRoute: React.FC<Props> = ({ children, roles, allowedRoles }) => {
+  const { user, loading } = useAuth();
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4" />
-          <p className="text-muted-foreground">Loading...</p>
-        </div>
-      </div>
-    );
+  if (loading) return null; // or a spinner
+  if (!user) return <Navigate to="/login" replace />;
+
+  const list = roles ?? allowedRoles;
+  if (list && list.length > 0 && !list.includes(user.role)) {
+    return <Navigate to="/" replace />;
   }
-
-  if (!user) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
-  }
-
-  if (allowedRoles && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/dashboard" replace />;
-  }
-
   return <>{children}</>;
 };
+
+export default ProtectedRoute;
